@@ -1,220 +1,248 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct node{
-	int data;
-	struct node *next;
+struct node {
+    int data;
+    struct node *next;
 };
 
-struct node* createNode(int);
-void printList();
-void createList();
+struct node *head = NULL, *tail = NULL;
 
-struct node *head=NULL;
-struct node *tail=NULL;
-struct node *temp;
-
-void insert_at_beg(int);
-void insert_at_end(int);
-void insert_at_pos(int, int);
-
-void delete_at_beg();
-void delete_at_end();
-void delete_at_pos(int);
-
-int readData();
-
-void search(int);
-
-int main(){
-	int data, choice, pos, ch;
-	createList();
-
-	do{
-		printf("\n1.insert at beg\n2.insert at end\n3.insert at pos\n4.delete at beg\n5.delete at end\n6.delete at pos\n7.search\n");
-		
-		printf("enter your choice: ");
-		scanf("%d", &choice);
-		
-		switch(choice){
-			case 1:data=readData();
-			       insert_at_beg(data);
-			       break;
-
-			case 2: data=readData();
-					insert_at_end(data);
-			        break;
-
-			case 3:data=readData();
-			       printf("enter position to insert(starts from 1): ");
-			       scanf("%d", &pos);
-				   insert_at_pos(data, pos);
-				   break;
-
-			case 4:delete_at_beg();
-			       break;
-				   
-			case 5:delete_at_end();
-			       break;
-				   
-			case 6:printf("enter position to delete(starts from 1): ");
-			       scanf("%d", &pos);
-				   delete_at_pos(pos);
-				   break;
-
-			case 7: data=readData();
-				    search(data);
-					break;  
-
-			default:printf("invalid choice\n");
-		}	   
-        printList();
-		printf("do you want to continue(0 to exit)");
-		scanf("%d", &ch);
-		if(ch==0){
-			break;
-		}
-	}while(1);
-	return 0;
-}
-	
-int readData(){
-	int data;
-	printf("enter element to insert: ");
-	scanf("%d", &data);
-	return data;
-}	
-
-struct node* createNode(int data){
-	struct node *temp;
-    temp =(struct node*)malloc(sizeof(struct node));
-	temp->data = data;
-	temp->next = NULL;
-	return temp;
+struct node* createNode(int data) {
+    struct node *newnode = (struct node*)malloc(sizeof(struct node));
+    newnode->data = data;
+    newnode->next = NULL;
+    return newnode;
 }
 
-void createList(){
-	int choice, data;
-	struct node *newnode;
+void printList() {
+    struct node *temp = head;
 
-	do{
-		printf("Enter an element: ");
-		scanf("%d", &data);
+    if(temp == NULL) {
+        printf("\nList is EMPTY\n");
+        return;
+    }
 
-		newnode = createNode(data);
-
-		if(head == NULL){
-			head = newnode;
-		        tail = newnode;
-		}
-		else{
-			tail->next = newnode;
-			tail = tail->next;
-		}
-
-		printList();
-		printf("Enter you choice(0 to continue & 1 to exit): ");
-		scanf("%d", &choice);
-
-	}while(choice != 1);
+    printf("\nLinked List: ");
+    while(temp != NULL) {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
+    }
+    printf("NULL\n");
 }
 
-void insert_at_beg(int ele){
-	struct node* newnode = createNode(ele);
+void insert_at_beg(int data) {
+    struct node *newnode = createNode(data);
 
-	if(head==NULL){
-		head=tail=newnode;
-	}else{
-		newnode->next= head;
-		head=newnode;
-	}
+    if(head == NULL) {
+        head = tail = newnode;
+    } else {
+        newnode->next = head;
+        head = newnode;
+    }
 }
 
-void insert_at_end(int ele){
-	struct node* newnode = createNode(ele);
+void insert_at_end(int data) {
+    struct node *newnode = createNode(data);
 
-	if(head==NULL){
-		head=tail=newnode;
-	}else{
-		tail->next=newnode;
-		tail=newnode;
-	}
+    if(head == NULL) {
+        head = tail = newnode;
+    } else {
+        tail->next = newnode;
+        tail = newnode;
+    }
 }
 
-void insert_at_pos(int ele, int pos){
-	temp=head;
-	int i=1;
-	while(i<pos-1){
-		temp = temp->next;
-		i++;
-	}
+void insert_at_pos(int data, int pos) {
+    if(pos <= 0) {
+        printf("Invalid position\n");
+        return;
+    }
 
-	struct node* newnode = createNode(ele);
+    if(pos == 1) {
+        insert_at_beg(data);
+        return;
+    }
 
-	if(head == NULL){
-		head=tail=newnode;
-	}else{
-        newnode->next=temp->next;
-		temp->next=newnode;
-	}
+    struct node *temp = head;
+    int i = 1;
+
+    while(i < pos - 1 && temp != NULL) {
+        temp = temp->next;
+        i++;
+    }
+
+    if(temp == NULL) {
+        printf("Position out of range\n");
+        return;
+    }
+
+    struct node *newnode = createNode(data);
+    newnode->next = temp->next;
+    temp->next = newnode;
+
+    if(newnode->next == NULL)
+        tail = newnode;
 }
 
-void delete_at_beg(){
-	struct node* dnode=head;
-	head=head->next;
-	free(dnode);
+void delete_at_beg() {
+    if(head == NULL) {
+        printf("List is empty\n");
+        return;
+    }
+
+    struct node *dnode = head;
+    head = head->next;
+
+    if(head == NULL)
+        tail = NULL;
+
+    free(dnode);
 }
 
-void delete_at_end(){
+void delete_at_end() {
+    if(head == NULL) {
+        printf("List is empty\n");
+        return;
+    }
 
-	struct node *dnode=tail;
-	temp=head;
+    if(head == tail) {
+        free(head);
+        head = tail = NULL;
+        return;
+    }
 
-	while(temp->next->next !=NULL){
-		temp=temp->next;
-	}
-    temp->next=NULL;
-	tail=temp;
-	free(dnode);
+    struct node *temp = head;
+    while(temp->next != tail) {
+        temp = temp->next;
+    }
+
+    free(tail);
+    tail = temp;
+    tail->next = NULL;
 }
 
-void delete_at_pos(int pos){
-	temp=head;
-	int i=1;
-	while(i<pos-1){
-		temp=temp->next;
-		i++;
-	}
-	struct node *dnode=temp->next;
-	temp->next=temp->next->next;
-	free(dnode);
-}
-void search(int x){
-	struct node *temp=head;
-	int flag=0;
-	while(temp!=NULL){
-		if(temp->data==x){
-			flag=1;
-			break;
-		}
-		temp=temp->next;
-	}
-	if(flag==1){
-		printf("search is successful\n");
-	}
-	else{
-		printf("search is not successful\n");
-	}
-}
-void printList(){
-	printf("The linked list is : ........");
-	
-	struct node *temp = head;
+void delete_at_pos(int pos) {
+    if(head == NULL) {
+        printf("List is empty\n");
+        return;
+    }
 
-	while(temp != NULL){
+    if(pos == 1) {
+        delete_at_beg();
+        return;
+    }
 
-	       printf("%d--> ", temp->data);
-	       temp= temp ->next;
-	}
-        printf("\n");
-}	
+    struct node *temp = head;
+    int i = 1;
+
+    while(i < pos - 1 && temp->next != NULL) {
+        temp = temp->next;
+        i++;
+    }
+
+    if(temp->next == NULL) {
+        printf("Position out of range\n");
+        return;
+    }
+
+    struct node *dnode = temp->next;
+    temp->next = dnode->next;
+
+    if(dnode == tail)
+        tail = temp;
+
+    free(dnode);
+}
+
+void search(int key) {
+    struct node *temp = head;
+    int pos = 1;
+
+    while(temp != NULL) {
+        if(temp->data == key) {
+            printf("Element %d found at position %d\n", key, pos);
+            return;
+        }
+        temp = temp->next;
+        pos++;
+    }
+
+    printf("Element not found\n");
+}
+
+int main() {
+    int choice, data, pos;
+
+    do {
+        printf("\n---- MENU ----\n");
+        printf("1. Insert at beginning\n");
+        printf("2. Insert at end\n");
+        printf("3. Insert at position\n");
+        printf("4. Delete at beginning\n");
+        printf("5. Delete at end\n");
+        printf("6. Delete at position\n");
+        printf("7. Search\n");
+        printf("8. Display\n");
+        printf("9. Exit\n");
+
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1:
+                printf("Enter data: ");
+                scanf("%d", &data);
+                insert_at_beg(data);
+                break;
+
+            case 2:
+                printf("Enter data: ");
+                scanf("%d", &data);
+                insert_at_end(data);
+                break;
+
+            case 3:
+                printf("Enter data: ");
+                scanf("%d", &data);
+                printf("Enter position: ");
+                scanf("%d", &pos);
+                insert_at_pos(data, pos);
+                break;
+
+            case 4:
+                delete_at_beg();
+                break;
+
+            case 5:
+                delete_at_end();
+                break;
+
+            case 6:
+                printf("Enter position: ");
+                scanf("%d", &pos);
+                delete_at_pos(pos);
+                break;
+
+            case 7:
+                printf("Enter element to search: ");
+                scanf("%d", &data);
+                search(data);
+                break;
+
+            case 8:
+                printList();
+                break;
+
+            case 9:
+                printf("Exiting...\n");
+                break;
+
+            default:
+                printf("Invalid choice\n");
+        }
+
+    } while(choice != 9);
+
+    return 0;
+}
